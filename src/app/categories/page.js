@@ -115,9 +115,9 @@ export default function CategoriesPage() {
                                         {toolCount} {toolCount === 1 ? "Tool" : "Tools"}
                                     </span>
 
-                                    <span className="text-sm font-semibold text-purple-600">
+                                    {/* <span className="text-sm font-semibold text-purple-600">
                                         Explore Category
-                                    </span>
+                                    </span> */}
                                 </div>
                             </Link>
                         );

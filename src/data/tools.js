@@ -39,7 +39,7 @@ export const tools = [
         slug: "midjourney",
         category: "AI Image",
         description:
-            "Create stunning AI-generated images from simple text prompts.",
+            "Create stunning AI-generated images from simple text prompts for the simple text genration at the point.",
         pricing: "Paid",
         website: "https://www.midjourney.com",
         featured: true,
@@ -71,7 +71,7 @@ export const tools = [
         slug: "claude",
         category: "AI Chatbot",
         description:
-            "An AI assistant designed for writing, analysis, coding and complex tasks.",
+            "An AI assistant designed for writing, analysis, coding and complex tasks. You can use the application for the designed.",
         pricing: "Freemium",
         website: "https://claude.ai",
         featured: true,

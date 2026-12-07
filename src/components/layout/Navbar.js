@@ -1,7 +1,6 @@
-
 import Link from "next/link";
 import {
-    Compass, Search, Menu, Sparkles,
+    Search, Menu, Sparkles, UserCircle,
 } from "lucide-react";
 
 const navLinks = [
@@ -16,7 +15,6 @@ export default function Navbar() {
     return (
         <header className="sticky top-0 z-50 border-b border-gray-200 bg-white/95 backdrop-blur">
             <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
-                {/* logog website */}
                 <Link href="/" className="flex items-center gap-2">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-600 text-white">
                         <Sparkles size={23} />
@@ -27,7 +25,6 @@ export default function Navbar() {
                     </span>
                 </Link>
 
-                {/* Navigation Links website */}
                 <nav className="hidden items-center gap-8 md:flex">
                     {navLinks.map((link) => (
                         <Link
@@ -40,22 +37,38 @@ export default function Navbar() {
                     ))}
                 </nav>
 
-                {/* right side web*/}
-                <div className="hidden items-center gap-3 md:flex">
-                    <Link href="/tools" className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:border-purple-500 hover:text-purple-600">
+                <div className="flex items-center gap-3">
+                    <Link
+                        href="/tools"
+                        className="hidden items-center gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:border-purple-500 hover:text-purple-600 md:flex"
+                    >
                         <Search size={16} />
                         Find AI Tools
                     </Link>
 
-                    <Link href="/submit-tool" className="rounded-lg bg-purple-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-700">
+                    <Link
+                        href="/submit-tool"
+                        className="hidden rounded-lg bg-purple-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-700 md:block"
+                    >
                         Submit Tool
                     </Link>
-                </div>
 
-                {/* Mobile Menu Icon */}
-                <button className="rounded-lg p-2 text-gray-700 md:hidden" aria-label="Open menu">
-                    <Menu size={25} />
-                </button>
+                    <Link
+                        href="/profile"
+                        aria-label="Open profile"
+                        className="rounded-lg p-2 text-gray-600 transition hover:bg-purple-50 hover:text-purple-600"
+                    >
+                        <UserCircle size={23} />
+                    </Link>
+
+                    <button
+                        type="button"
+                        className="rounded-lg p-2 text-gray-700 md:hidden"
+                        aria-label="Open menu"
+                    >
+                        <Menu size={25} />
+                    </button>
+                </div>
             </div>
         </header>
     );

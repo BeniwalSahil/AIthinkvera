@@ -6,6 +6,10 @@ import {
 } from "lucide-react";
 
 import { tools } from "@/data/tools";
+import VisitOfficialWebsite from "@/components/auth/VisitOfficialWebsite";
+export async function generateStaticParams() {
+    return tools.map(({ slug }) => ({ slug }));
+}
 
 export default async function ToolDetailsPage({ params }) {
     const { slug } = await params;
@@ -15,6 +19,7 @@ export default async function ToolDetailsPage({ params }) {
     if (!tool) {
         notFound();
     }
+
 
     return (
         <div className="min-h-screen bg-slate-50">
@@ -58,15 +63,16 @@ export default async function ToolDetailsPage({ params }) {
                                     <Tag size={15} />
                                     {tool.category}
                                 </span>
-                                <span className="iinline-flex items-center gap-1 rounded-full bg-yellow-50 px-4 py-2 text-sm font-semibold text-yellow-700">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-yellow-50 px-4 py-2 text-sm font-semibold text-yellow-700">
                                     <Star size={15} className="fill-yellow-400 text-yellow-400" />
                                     {tool.rating ?? "N/A"}
                                 </span>
                             </div>
-                            <a href={tool.website} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-purple-600 px-6 py-3 font-semibold text-white transition hover:bg-purple-700">
+                            {/* <a href={tool.website} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-purple-600 px-6 py-3 font-semibold text-white transition hover:bg-purple-700">
                                 Visit Official Website
                                 <ExternalLink size={17} />
-                            </a>
+                            </a> */}
+                            <VisitOfficialWebsite website={tool.website} />
                         </div>
                     </div>
                 </div>
@@ -106,7 +112,7 @@ export default async function ToolDetailsPage({ params }) {
                                         {item}
                                     </p>
                                 ))}
-                                {!tool.pros?.length && (
+                                {!tools.pros?.length && (
                                     <p className="text-sm text-slate-500">
                                         Pros information is not available yet.
                                     </p>
@@ -189,10 +195,15 @@ export default async function ToolDetailsPage({ params }) {
                                 </p>
                             </div>
                         </div>
-                        <a href={tool.website} target="_blank" rel="noopener noreferrer" className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 font-semibold text-white hover:bg-slate-800" >
+                        <VisitOfficialWebsite
+                            website={tool.website}
+                            buttonText={`Try ${tool.name}`}
+                            className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 font-semibold text-white hover:bg-slate-800"
+                        />
+                        {/* <a href={tool.website} target="_blank" rel="noopener noreferrer" className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 font-semibold text-white hover:bg-slate-800" >
                             Try {tool.name}
                             <ExternalLink size={16} />
-                        </a>
+                        </a> */}
                     </div>
                 </aside>
             </section>

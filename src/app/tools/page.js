@@ -1,28 +1,22 @@
 
 "use client";
 
-import { useMemo, useState, useEffect } from "react";
+import { Suspense, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { tools } from "@/data/tools";
 import ToolCard from "@/components/tools/ToolCard";
 
 const categories = ["All Categories", "AI Chatbot", "AI Image", "AI Coding", "AI Design", "AI Video", "AI Research", "AI Audio",];
 
-export default function ToolsPage() {
+function ToolsContent() {
+    const searchParams = useSearchParams();
     const [search, setSearch] = useState("");
-    const [category, setCategory] = useState("All Categories");
+    const [category, setCategory] = useState(
+        searchParams.get("category") || "All Categories"
+    );
     const [pricing, setPricing] = useState("All");
     const [sortBy, setSortBy] = useState("popular");
-
-
-    useEffect(() => {
-        const params = new URLSearchParams(window.location.search);
-        const selectedCategory = params.get("category");
-
-        if (selectedCategory) {
-            setCategory(selectedCategory);
-        }
-    }, []);
 
     const filteredTools = useMemo(() => {
         let result = [...tools];
@@ -43,8 +37,6 @@ export default function ToolsPage() {
                 (tool) => tool.category === category
             );
         }
-
-
 
         if (pricing !== "All") {
             result = result.filter(
@@ -135,8 +127,8 @@ export default function ToolsPage() {
                             </div>
                         </div>
 
-                        <div className="my-6 border-t border-gray-100" />
-                        <div>
+                        {/* <div className="my-6 border-t border-gray-100" /> */}
+                        {/* <div>
                             <h3 className="mb-3 text-sm font-semibold text-gray-800">
                                 Pricing
                             </h3>
@@ -148,7 +140,7 @@ export default function ToolsPage() {
                                     </label>
                                 ))}
                             </div>
-                        </div>
+                        </div> */}
                     </aside>
                     <div>
 
@@ -198,5 +190,13 @@ export default function ToolsPage() {
                 </div>
             </section>
         </div>
+    );
+}
+
+export default function ToolsPage() {
+    return (
+        < Suspense Suspense fallback={< div className="min-h-screen bg-gray-50" />}>
+            <ToolsContent />
+        </ Suspense>
     );
 }

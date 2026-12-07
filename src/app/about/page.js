@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-    Sparkles, Target, Eye, Users, Compass, Search, ShieldCheck, ArrowRight, Lightbulb, Globe, Rocket,
+    Sparkles, Target, Eye, Users, Compass, Search, ShieldCheck, ArrowRight, Lightbulb, Globe,
 } from "lucide-react";
 
 const values = [
@@ -239,7 +239,6 @@ export default function AboutPage() {
 
             {/* Final CTA */}
             <section className="mx-5 mb-16 rounded-3xl bg-gradient-to-r from-purple-700 to-indigo-700 px-6 py-14 text-center text-white md:mx-auto md:max-w-7xl">
-                <Rocket size={38} className="mx-auto" />
 
                 <h2 className="mt-5 text-3xl font-bold">
                     Start Exploring the World of AI

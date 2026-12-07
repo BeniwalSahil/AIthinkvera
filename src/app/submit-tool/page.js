@@ -10,6 +10,7 @@ import {
     ArrowLeft,
 } from "lucide-react";
 
+import VisitOfficialWebsite from "@/components/auth/VisitOfficialWebsite";
 const initialForm = {
     name: "",
     website: "",
@@ -231,6 +232,11 @@ export default function SubmitToolPage() {
                                     <p className="mt-1 text-sm text-red-500">{errors.email}</p>
                                 )}
                             </div>
+                            {/* <VisitOfficialWebsite
+                                buttonText="Submit AI Tool"
+                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-purple-600 px-6 py-4 font-semibold text-white transition hover:bg-purple-700"
+                                onAuthenticated={handleSubmit}
+                            /> */}
                             <button
                                 type="submit"
                                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-purple-600 px-6 py-4 font-semibold text-white transition hover:bg-purple-700"
