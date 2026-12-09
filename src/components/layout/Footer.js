@@ -2,6 +2,8 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { FaLinkedin, FaTwitterSquare } from "react-icons/fa";
 import { LuSparkles } from "react-icons/lu";
 import { PiGitBranch } from "react-icons/pi";
@@ -29,6 +31,21 @@ const footerLinks = {
 };
 
 export default function Footer() {
+    const pathname = usePathname();
+    const [year, setYear] = useState(null);
+
+    useEffect(() => {
+        const timeoutId = window.setTimeout(() => {
+            setYear(new Date().getFullYear());
+        }, 0);
+
+        return () => window.clearTimeout(timeoutId);
+    }, []);
+
+    if (pathname?.startsWith("/admin")) {
+        return null;
+    }
+
     const socialLinks = [
         { icon: FaLinkedin, href: "#", label: "LinkedIn" },
         { icon: FaTwitterSquare, href: "#", label: "Twitter" },
@@ -116,7 +133,7 @@ export default function Footer() {
                 </div>
                 <div className="flex flex-col gap-3 pt-7 text-center text-sm text-slate-500 md:flex-row md:items-center md:justify-between md:text-left">
                     <p>
-                        © {new Date().getFullYear()} Aithinkvera. All rights reserved.
+                        © {year ?? ""} Aithinkvera. All rights reserved.
                     </p>
                     <p>
                         Making AI Discovery Simple and Accessible.
@@ -128,7 +145,6 @@ export default function Footer() {
     );
 }
 
-// import { useEffect, useState } from "react";
 // import Link from "next/link";
 // import { Sparkles } from "lucide-react";
 
