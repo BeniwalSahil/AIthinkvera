@@ -10,7 +10,7 @@ import {
     Share2,
     Bell,
     Save,
-    Image,
+    Image as ImageIcon,
     RotateCcw,
 } from "lucide-react";
 
@@ -228,7 +228,7 @@ export default function AdminSettingsPage() {
                                                     className={inputClass}
                                                 />
                                                 <div className="flex items-center justify-center rounded-lg bg-gray-100 px-4 text-gray-500">
-                                                    <Image size={20} />
+                                                    <ImageIcon size={20} />
                                                 </div>
                                             </div>
                                         </div>

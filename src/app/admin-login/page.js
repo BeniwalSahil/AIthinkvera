@@ -5,29 +5,73 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+import { useAdminAuth } from "@/context/AdminAuthContext";
 
 export default function AdminLogin() {
+
+    const { checkAdmin } = useAdminAuth();
     const router = useRouter();
 
     const [showPassword, setShowPassword] = useState(false);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
 
-    const handleLogin = (e) => {
+    const handleLogin = async (e) => {
         e.preventDefault();
 
-        if (!email || !password) {
-            alert("Please enter email and password");
+        setError("");
+
+        if (!email.trim() || !password) {
+            setError("Please enter email and password.");
             return;
         }
 
-        // Frontend demo login only
-        localStorage.setItem(
-            "adminUser",
-            JSON.stringify({ email, role: "Super Admin" })
-        );
+        try {
+            setLoading(true);
 
-        router.push("/admin");
+            const response = await fetch(
+                `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api"}/auth/login`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    credentials: "include",
+                    body: JSON.stringify({
+                        email: email.trim(),
+                        password,
+                    }),
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                setError(data.message || "Login failed. Please try again.");
+                return;
+            }
+
+            // verify login session and update Context
+
+            const isAdminLoggedIn = await checkAdmin();
+
+            if (isAdminLoggedIn) {
+                router.replace("/admin");
+                router.refresh();
+            } else {
+                setError("Login successful, but session verification failed.");
+            }
+
+        } catch (error) {
+            console.error("Login Error:", error);
+            setError(
+                "Unable to connect to server. Please check your backend."
+            );
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -129,25 +173,27 @@ export default function AdminLogin() {
                             </Link>
                         </div>
 
+                        {/* Error Message */}
+                        {error && (
+                            <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+                                {error}
+                            </div>
+                        )}
+
                         {/* Login Button */}
                         <button
                             type="submit"
-                            className="w-full rounded-xl bg-purple-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-200 transition hover:bg-purple-700"
+                            disabled={loading}
+                            className="w-full rounded-xl bg-purple-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-200 transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            Sign In
+                            {loading ? "Signing In..." : "Sign In"}
                         </button>
 
                     </form>
 
                     <div className="mt-7 border-t border-gray-100 pt-6 text-center">
                         <p className="text-sm text-gray-500">
-                            Dont have an admin account?{" "}
-                            <Link
-                                href="/admin-signup"
-                                className="font-bold text-purple-600 hover:text-purple-700"
-                            >
-                                Create Account
-                            </Link>
+                            Admin accounts are created by an authorized Super Admin.
                         </p>
                     </div>
                 </div>

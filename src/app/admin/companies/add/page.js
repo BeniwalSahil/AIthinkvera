@@ -227,6 +227,8 @@ export default function AddCompanyPage() {
 
                         {formData.logo && (
                             <div className="flex items-center gap-3">
+                                {/* External user-provided URLs cannot be optimized safely by next/image. */}
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                     src={formData.logo}
                                     alt="Company logo preview"

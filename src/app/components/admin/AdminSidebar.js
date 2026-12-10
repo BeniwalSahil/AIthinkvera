@@ -111,7 +111,7 @@ export default function AdminSidebar({ open, onClose }) {
                     ))}
                 </nav>
                 <div className="border-t border-gray-100 p-4">
-                    <Link href="/" traget="_blank" className="mb-3 flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium text-gray-500 hover:bg-gray-50">
+                    <Link href="/" target="_blank" className="mb-3 flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium text-gray-500 hover:bg-gray-50">
                         <Globe size={17} />
                         Visit Website
                     </Link>

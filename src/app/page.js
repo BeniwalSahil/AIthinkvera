@@ -9,13 +9,13 @@ import ToolCard from "@/components/tools/ToolCard";
 
 const categories = [
   {
-    name: "AI Chatbots",
+    name: "AI Chatbot",
     description: "Smart AI assistants and conversations",
     icon: Sparkles,
     count: "120+ Tools",
   },
   {
-    name: "AI Image Generation",
+    name: "AI Image",
     description: "Create images using artificial intelligence",
     icon: Image,
     count: "85+ Tools",
@@ -33,25 +33,16 @@ const categories = [
     count: "50+ Tools",
   },
   {
-    name: "AI Business",
-    description: "Improve your business productivity",
+    name: "AI Design",
+    description: "Create graphics and visual content with AI",
     icon: BriefcaseBusiness,
-    count: "90+ Tools",
+    count: "Tools",
   },
 ];
 
 export default function Home() {
 
   const [search, setSearch] = useState("");
-
-  const filteredTools = tools.filter((tool) => {
-    const searchText = search.toLowerCase().trim();
-    return (
-      tool.name.toLocaleLowerCase().includes(searchText) ||
-      tool.category.toLocaleLowerCase().includes(searchText) ||
-      tool.description.toLocaleLowerCase().includes(searchText)
-    );
-  });
 
   const featuredTools = tools.filter(
     (tool) => tool.featured
@@ -86,7 +77,10 @@ export default function Home() {
               <input type="text" placeholder="Search AI tools..." value={search} onChange={(e) => setSearch(e.target.value)}
                 className="w-full border-none bg-transparent py-3 text-sm text-gray-800 outline-none placeholder:text-gray-400" />
             </div>
-            <Link href="/tools" className="flex items-center justify-center gap-2 rounded-xl bg-purple-600 px-7 py-3 font-semibold text-white transition hover:bg-purple-700">
+            <Link
+              href={search.trim() ? `/tools?search=${encodeURIComponent(search.trim())}` : "/tools"}
+              className="flex items-center justify-center gap-2 rounded-xl bg-purple-600 px-7 py-3 font-semibold text-white transition hover:bg-purple-700"
+            >
               Search Tools
               <ArrowRight size={18} />
             </Link>
@@ -127,7 +121,7 @@ export default function Home() {
               const Icon = category.icon;
 
               const categoryCount = tools.filter(
-                (tool) => tool.category === category
+                (tool) => tool.category === category.name
               ).length;
 
               return (

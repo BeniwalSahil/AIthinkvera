@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
     Search,
@@ -12,70 +12,131 @@ import {
     Filter,
 } from "lucide-react";
 
-const initialTools = [
-    {
-        id: 1,
-        name: "ChatGPT",
-        company: "OpenAI",
-        category: "AI Chatbot",
-        pricing: "Freemium",
-        status: "Published",
-        website: "https://chatgpt.com",
-    },
-    {
-        id: 2,
-        name: "Midjourney",
-        company: "Midjourney Inc.",
-        category: "AI Image",
-        pricing: "Paid",
-        status: "Published",
-        website: "https://midjourney.com",
-    },
-    {
-        id: 3,
-        name: "Claude",
-        company: "Anthropic",
-        category: "AI Chatbot",
-        pricing: "Freemium",
-        status: "Pending",
-        website: "https://claude.ai",
-    },
-    {
-        id: 4,
-        name: "Cursor",
-        company: "Anysphere",
-        category: "AI Coding",
-        pricing: "Freemium",
-        status: "Published",
-        website: "https://cursor.com",
-    },
-];
+import {
+    getAllTools,
+    deleteTool,
+} from "../../services/toolService";
+// static code here commit
+// const initialTools = [
+//     {
+//         id: 1,
+//         name: "ChatGPT",
+//         company: "OpenAI",
+//         category: "AI Chatbot",
+//         pricing: "Freemium",
+//         status: "Published",
+//         website: "https://chatgpt.com",
+//     },
+//     {
+//         id: 2,
+//         name: "Midjourney",
+//         company: "Midjourney Inc.",
+//         category: "AI Image",
+//         pricing: "Paid",
+//         status: "Published",
+//         website: "https://midjourney.com",
+//     },
+//     {
+//         id: 3,
+//         name: "Claude",
+//         company: "Anthropic",
+//         category: "AI Chatbot",
+//         pricing: "Freemium",
+//         status: "Pending",
+//         website: "https://claude.ai",
+//     },
+//     {
+//         id: 4,
+//         name: "Cursor",
+//         company: "Anysphere",
+//         category: "AI Coding",
+//         pricing: "Freemium",
+//         status: "Published",
+//         website: "https://cursor.com",
+//     },
+// ];
 
 export default function ToolsPage() {
-    const [tools, setTools] = useState(initialTools);
+    // const [tools, setTools] = useState(initialTools);
+    const [tools, setTools] = useState([]);
     const [search, setSearch] = useState("");
     const [status, setStatus] = useState("All");
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [page, setPage] = useState(1);
+    const [total, setTotal] = useState(0);
+
+    const limit = 10;
+
+    useEffect(() => {
+        console.log("useEffect started");
+
+        async function fetchdata() {
+            try {
+
+                const response = await fetch(
+                    `https://dummyjson.com/products?=${limit}&skip=${skip}`
+                );
+
+                console.log("Response status:", response.status);
+
+                const data = await response.json();
+
+                setTools(data.products);
+                setTotal(data.total);
+
+                console.log("API DATA:", data);
+            } catch (error) {
+                console.error("API Error:", error);
+            }
+        }
+
+        fetchdata();
+    }, []);
 
     const filteredTools = tools.filter((tool) => {
         const matchesSearch =
-            tool.name.toLowerCase().includes(search.toLowerCase()) ||
-            tool.company.toLowerCase().includes(search.toLowerCase());
+            tool.name?.toLowerCase().includes(search.toLowerCase()) ||
+            tool.company?.toLowerCase().includes(search.toLowerCase());
+
+        const displayStatus =
+            tool.status === "active" ? "Published" : "Inactive";
 
         const matchesStatus =
-            status === "All" || tool.status === status;
+            status === "All" || displayStatus === status;
 
         return matchesSearch && matchesStatus;
-    });
+    })
+    // const [tools, setTools] = useState(initialTools);
+    // const [search, setSearch] = useState("");
+    // const [status, setStatus] = useState("All");
 
-    const handleDelete = (id) => {
+    // const filteredTools = tools.filter((tool) => {
+    //     const matchesSearch =
+    //         tool.name.toLowerCase().includes(search.toLowerCase()) ||
+    //         tool.company.toLowerCase().includes(search.toLowerCase());
+
+    //     const matchesStatus =
+    //         status === "All" || tool.status === status;
+
+    //     return matchesSearch && matchesStatus;
+    // });
+
+    const handleDelete = async (id) => {
         const confirmDelete = window.confirm(
             "Are you sure you want to delete this tool?"
         );
 
-        if (confirmDelete) {
+        if (!confirmDelete) return;
+
+        try {
+            await deleteTool(id);
+
             setTools((previous) =>
-                previous.filter((tool) => tool.id !== id)
+                previous.filter((tool) => tool._id !== id)
             );
+        } catch (error) {
+            alert(error.message);
         }
     };
 
@@ -176,10 +237,25 @@ export default function ToolsPage() {
                         </thead>
 
                         <tbody className="divide-y divide-slate-100">
+                            {loading && (
+                                <tr>
+                                    <td colSpan="6" className="px-6 py-10 text-center">
+                                        Loading AI tools...
+                                    </td>
+                                </tr>
+                            )}
+
+                            {error && (
+                                <tr>
+                                    <td colSpan="6" className="px-6 py-10 text-center text-red-600">
+                                        {error}
+                                    </td>
+                                </tr>
+                            )}
                             {filteredTools.map((tool) => (
-                                <tr key={tool.id} className="text-sm hover:bg-slate-50">
+                                <tr key={tool._id} className="text-sm hover:bg-slate-50">
                                     <td className="px-6 py-4 font-semibold text-slate-900">
-                                        {tool.name}
+                                        {tool.category?.name || "Uncategorized"}
                                     </td>
 
                                     <td className="px-6 py-4 text-slate-600">
@@ -187,7 +263,7 @@ export default function ToolsPage() {
                                     </td>
 
                                     <td className="px-6 py-4 text-slate-600">
-                                        {tool.category}
+                                        {tool.category?.name || "Uncategorized"}
                                     </td>
 
                                     <td className="px-6 py-4 text-slate-600">
@@ -201,14 +277,14 @@ export default function ToolsPage() {
                                                 : "bg-amber-100 text-amber-700"
                                                 }`}
                                         >
-                                            {tool.status}
+                                            {tool.status === "active" ? "Published" : "Inactive"}
                                         </span>
                                     </td>
 
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-3">
                                             <a
-                                                href={tool.website}
+                                                href={tool.websiteUrl}
                                                 target="_blank"
                                                 rel="noreferrer"
                                                 title="Visit website"
@@ -225,7 +301,7 @@ export default function ToolsPage() {
                                             </button>
 
                                             <button
-                                                onClick={() => handleDelete(tool.id)}
+                                                onClick={() => handleDelete(tool._id)}
                                                 title="Delete tool"
                                                 className="text-slate-500 hover:text-red-600"
                                             >

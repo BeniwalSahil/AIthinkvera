@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAdminAuth } from "@/context/AdminAuthContext";
 import NotificationDropdown from "./NotificationDropdown";
 import {
     Menu,
@@ -14,16 +15,17 @@ import {
     LogOut,
 } from "lucide-react";
 
+
+
 export default function AdminHeader({ onMenuClick }) {
     const [profileOpen, setProfileOpen] = useState(false);
     const router = useRouter();
+    const { admin, logout } = useAdminAuth();
 
-    const handleLogout = () => {
-        // Demo logout: frontend session clear
-        localStorage.removeItem("adminUser");
-
+    const handleLogout = async () => {
+        await logout();
         setProfileOpen(false);
-        router.push("/admin-login");
+        router.replace("/admin-login");
     };
 
     return (
@@ -67,12 +69,12 @@ export default function AdminHeader({ onMenuClick }) {
                         className="flex items-center gap-2"
                     >
                         <div className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-100 font-bold text-purple-700">
-                            A
+                            {(admin?.name || "A").charAt(0).toUpperCase()}
                         </div>
 
                         <div className="hidden text-left sm:block">
                             <p className="text-xs font-bold text-gray-800">
-                                Admin User
+                                {admin?.name || "Admin User"}
                             </p>
                             <p className="text-[10px] text-gray-400">
                                 Super Admin
@@ -91,10 +93,10 @@ export default function AdminHeader({ onMenuClick }) {
 
                             <div className="border-b border-gray-100 px-4 py-3">
                                 <p className="text-sm font-bold text-gray-800">
-                                    Admin User
+                                    {admin?.name || "Admin User"}
                                 </p>
                                 <p className="text-xs text-gray-500">
-                                    admin@aithinkvera.com
+                                    {admin?.email || ""}
                                 </p>
                             </div>
 

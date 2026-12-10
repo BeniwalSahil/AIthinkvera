@@ -11,7 +11,9 @@ const categories = ["All Categories", "AI Chatbot", "AI Image", "AI Coding", "AI
 
 function ToolsContent() {
     const searchParams = useSearchParams();
-    const [search, setSearch] = useState("");
+    const [search, setSearch] = useState(
+        () => searchParams.get("search") || ""
+    );
     const [category, setCategory] = useState(
         searchParams.get("category") || "All Categories"
     );
@@ -195,8 +197,8 @@ function ToolsContent() {
 
 export default function ToolsPage() {
     return (
-        < Suspense Suspense fallback={< div className="min-h-screen bg-gray-50" />}>
+        <Suspense fallback={<div className="min-h-screen bg-gray-50" />}>
             <ToolsContent />
-        </ Suspense>
+        </Suspense>
     );
 }
