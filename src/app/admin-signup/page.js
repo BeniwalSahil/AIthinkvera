@@ -12,6 +12,7 @@ import {
     EyeOff,
     UserPlus,
 } from "lucide-react";
+import { toast } from "sonner";
 
 export default function AdminSignup() {
     const router = useRouter();
@@ -37,17 +38,17 @@ export default function AdminSignup() {
         e.preventDefault();
 
         if (formData.password !== formData.confirmPassword) {
-            alert("Passwords do not match!");
+            toast.error("Passwords do not match!");
             return;
         }
 
         if (formData.password.length < 8) {
-            alert("Password must contain at least 8 characters.");
+            toast.error("Password must contain at least 8 characters.");
             return;
         }
 
         // Frontend demo only
-        alert("Signup UI submitted successfully!");
+        toast.success("Signup form submitted successfully!");
 
         router.push("/admin-login");
     };

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
     Search,
@@ -13,64 +13,50 @@ import {
     Filter,
     Globe,
 } from "lucide-react";
-
-const initialCompanies = [
-    {
-        id: 1,
-        name: "OpenAI",
-        website: "https://openai.com",
-        location: "San Francisco, USA",
-        tools: 12,
-        status: "Active",
-        description: "AI research and deployment company.",
-    },
-    {
-        id: 2,
-        name: "Google DeepMind",
-        website: "https://deepmind.google",
-        location: "London, UK",
-        tools: 15,
-        status: "Active",
-        description: "Artificial intelligence research laboratory.",
-    },
-    {
-        id: 3,
-        name: "Anthropic",
-        website: "https://anthropic.com",
-        location: "San Francisco, USA",
-        tools: 5,
-        status: "Active",
-        description: "AI safety and research company.",
-    },
-    {
-        id: 4,
-        name: "Midjourney",
-        website: "https://midjourney.com",
-        location: "San Francisco, USA",
-        tools: 3,
-        status: "Pending",
-        description: "Independent AI research lab.",
-    },
-    {
-        id: 5,
-        name: "Anysphere",
-        website: "https://cursor.com",
-        location: "San Francisco, USA",
-        tools: 2,
-        status: "Active",
-        description: "AI-powered software development company.",
-    },
-];
+import { deleteCompany, getCompanies } from "../../services/companyService";
+import { toast } from "sonner";
 
 export default function CompaniesPage() {
-    const [companies, setCompanies] = useState(initialCompanies);
+    const [companies, setCompanies] = useState([]);
     const [search, setSearch] = useState("");
     const [status, setStatus] = useState("All");
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    const loadCompanies = useCallback(async () => {
+        try {
+            setLoading(true);
+            setError("");
+
+            const result = await getCompanies({ limit: 100 });
+            setCompanies(
+                (result.data || []).map((company) => ({
+                    ...company,
+                    id: company._id,
+                    location: company.headquarters || "Not specified",
+                    tools: company.tools || 0,
+                }))
+            );
+        } catch (err) {
+            setError(err.message || "Failed to load companies.");
+            toast.error(err.message || "Failed to load companies.");
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        const timeoutId = window.setTimeout(() => {
+            void loadCompanies();
+        }, 0);
+
+        return () => window.clearTimeout(timeoutId);
+    }, [loadCompanies]);
 
     const filteredCompanies = companies.filter((company) => {
         const matchesSearch =
-            company.name.toLowerCase().includes(search.toLowerCase()) ||
-            company.location.toLowerCase().includes(search.toLowerCase());
+            company.name?.toLowerCase().includes(search.toLowerCase()) ||
+            company.location?.toLowerCase().includes(search.toLowerCase());
 
         const matchesStatus =
             status === "All" || company.status === status;
@@ -78,11 +64,18 @@ export default function CompaniesPage() {
         return matchesSearch && matchesStatus;
     });
 
-    const handleDelete = (id) => {
-        if (window.confirm("Are you sure you want to delete this company?")) {
-            setCompanies((prev) =>
-                prev.filter((company) => company.id !== id)
-            );
+    const handleDelete = async (id) => {
+        if (!window.confirm("Are you sure you want to delete this company?")) {
+            return;
+        }
+
+        try {
+            await deleteCompany(id);
+            setCompanies((prev) => prev.filter((company) => company.id !== id));
+            toast.success("Company deleted successfully.");
+        } catch (err) {
+            setError(err.message || "Failed to delete company.");
+            toast.error(err.message || "Failed to delete company.");
         }
     };
 
@@ -90,8 +83,8 @@ export default function CompaniesPage() {
         (company) => company.status === "Active"
     ).length;
 
-    const pendingCount = companies.filter(
-        (company) => company.status === "Pending"
+    const inactiveCount = companies.filter(
+        (company) => company.status === "Inactive"
     ).length;
 
     return (
@@ -107,6 +100,12 @@ export default function CompaniesPage() {
                         Manage AI companies and their information.
                     </p>
                 </div>
+
+                {error && (
+                    <div className="border-b border-red-200 bg-red-50 px-5 py-3 text-sm text-red-700">
+                        {error}
+                    </div>
+                )}
 
                 <Link
                     href="/admin/companies/add"
@@ -138,9 +137,9 @@ export default function CompaniesPage() {
                 </div>
 
                 <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                    <p className="text-sm text-slate-500">Pending Approval</p>
+                    <p className="text-sm text-slate-500">Inactive Companies</p>
                     <h2 className="mt-3 text-2xl font-bold text-amber-600">
-                        {pendingCount}
+                        {inactiveCount}
                     </h2>
                 </div>
 
@@ -177,7 +176,7 @@ export default function CompaniesPage() {
                     >
                         <option value="All">All Status</option>
                         <option value="Active">Active</option>
-                        <option value="Pending">Pending</option>
+                        <option value="Inactive">Inactive</option>
                     </select>
                 </div>
 
@@ -213,7 +212,25 @@ export default function CompaniesPage() {
 
                         <tbody className="divide-y divide-slate-100">
 
-                            {filteredCompanies.map((company) => (
+                            {loading ? (
+                                <tr>
+                                    <td colSpan="6" className="px-6 py-12 text-center text-slate-500">
+                                        Loading companies...
+                                    </td>
+                                </tr>
+                            ) : error ? (
+                                <tr>
+                                    <td colSpan="6" className="px-6 py-12 text-center text-red-600">
+                                        <button
+                                            type="button"
+                                            onClick={loadCompanies}
+                                            className="font-semibold text-purple-600 hover:text-purple-700"
+                                        >
+                                            Try again
+                                        </button>
+                                    </td>
+                                </tr>
+                            ) : filteredCompanies.map((company) => (
                                 <tr
                                     key={company.id}
                                     className="text-sm hover:bg-slate-50"
@@ -229,7 +246,10 @@ export default function CompaniesPage() {
                                                     {company.name}
                                                 </p>
                                                 <p className="mt-1 text-xs text-slate-500">
-                                                    {company.description}
+
+                                                    {company.description?.length > 60
+                                                        ? company.description.slice(0, 60) + "..." : company.description
+                                                    }
                                                 </p>
                                             </div>
                                         </div>
@@ -269,12 +289,13 @@ export default function CompaniesPage() {
 
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-3">
-                                            <button
+                                            <Link
+                                                href={`/admin/companies/add?edit=${company.id}`}
                                                 title="Edit company"
                                                 className="text-slate-500 hover:text-purple-600"
                                             >
                                                 <Pencil size={17} />
-                                            </button>
+                                            </Link>
 
                                             <button
                                                 title="Delete company"
@@ -288,7 +309,7 @@ export default function CompaniesPage() {
                                 </tr>
                             ))}
 
-                            {filteredCompanies.length === 0 && (
+                            {!loading && !error && filteredCompanies.length === 0 && (
                                 <tr>
                                     <td
                                         colSpan="6"

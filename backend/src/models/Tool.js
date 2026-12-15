@@ -48,6 +48,10 @@ const toolSchema = new mongoose.Schema(
             type: [String],
             default: [],
         },
+        features: {
+            type: [String],
+            default: [],
+        },
         status: {
             type: String,
             enum: ["active", "inactive"],

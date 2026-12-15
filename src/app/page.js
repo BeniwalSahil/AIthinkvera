@@ -125,7 +125,7 @@ export default function Home() {
               ).length;
 
               return (
-                <Link href="/categories" key={category.name} className="group rounded-2xl border border-gray-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-purple-300 hover:shadow-lg">
+                <Link href={`/tools?category=${encodeURIComponent(category.name)}`} key={category.name} className="group rounded-2xl border border-gray-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-purple-300 hover:shadow-lg">
                   <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-purple-50 text-purple-600 transition group-hover:bg-purple-600 group-hover:text-white">
                     <Icon size={24} />
                   </div>

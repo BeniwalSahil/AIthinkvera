@@ -1,4 +1,7 @@
 
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
     BrainCircuit,
@@ -7,7 +10,6 @@ import {
     Eye,
     Plus,
     ArrowUpRight,
-    Clock,
     AlertCircle,
     CheckCircle2,
     CircleDollarSign,
@@ -19,76 +21,79 @@ import StatCard from "../components/admin/StatCard";
 
 import AnalyticsChart from "../components/admin/AnalyticsChart";
 import RecentActivity from "../components/admin/RecentActivity";
-// import AnalyticsChart from "@/components/admin/AnalyticsChart";
-// import RecentActivity from "@/components/admin/RecentActivity";
+import { getDashboardOverview } from "../services/dashboardService";
+import { toast } from "sonner";
 
-const stats = [
-    {
-        title: "Total AI Tools",
-        value: "1,250",
-        change: "+12.5%",
-        description: "vs last month",
-        icon: BrainCircuit,
-        color: "bg-purple-50 text-purple-600",
-    },
-    {
-        title: "AI Companies",
-        value: "320",
-        change: "+8.2%",
-        description: "vs last month",
-        icon: Building2,
-        color: "bg-blue-50 text-blue-600",
-    },
-    {
-        title: "Pending Submissions",
-        value: "18",
-        change: "Needs review",
-        description: "awaiting approval",
-        icon: Inbox,
-        color: "bg-orange-50 text-orange-600",
-    },
-    {
-        title: "Monthly Visitors",
-        value: "24.5K",
-        change: "+18.4%",
-        description: "vs last month",
-        icon: Eye,
-        color: "bg-green-50 text-green-600",
-    },
-];
+const formatDate = (value) => {
+    if (!value) return "-";
 
-const recentTools = [
-    {
-        name: "ChatGPT",
-        category: "AI Chatbot",
-        pricing: "Freemium",
-        status: "Published",
-        date: "Dec 08, 2026",
-    },
-    {
-        name: "Midjourney",
-        category: "AI Image",
-        pricing: "Paid",
-        status: "Published",
-        date: "Dec 07, 2026",
-    },
-    {
-        name: "Claude",
-        category: "AI Chatbot",
-        pricing: "Freemium",
-        status: "Published",
-        date: "Dec 06, 2026",
-    },
-    {
-        name: "Example AI Tool",
-        category: "AI Productivity",
-        pricing: "Free",
-        status: "Pending",
-        date: "Dec 05, 2026",
-    },
-];
+    return new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "2-digit",
+        year: "numeric",
+    }).format(new Date(value));
+};
 
 export default function AdminDashboard() {
+    const [dashboard, setDashboard] = useState(null);
+
+    const loadDashboard = useCallback(async () => {
+        try {
+            const data = await getDashboardOverview();
+            setDashboard(data);
+        } catch (error) {
+            toast.error(error.message || "Failed to load dashboard data.");
+        }
+    }, []);
+
+    useEffect(() => {
+        const timeoutId = window.setTimeout(() => {
+            void loadDashboard();
+        }, 0);
+
+        return () => window.clearTimeout(timeoutId);
+    }, [loadDashboard]);
+
+    const dashboardStats = dashboard?.stats || {};
+    const stats = [
+        {
+            title: "Total AI Tools",
+            value: dashboardStats.totalTools ?? "—",
+            change: dashboardStats.activeTools !== undefined
+                ? `${dashboardStats.activeTools} active`
+                : "Loading",
+            description: "from your directory",
+            icon: BrainCircuit,
+            color: "bg-purple-50 text-purple-600",
+        },
+        {
+            title: "AI Companies",
+            value: dashboardStats.totalCompanies ?? "—",
+            change: "Live count",
+            description: "from your directory",
+            icon: Building2,
+            color: "bg-blue-50 text-blue-600",
+        },
+        {
+            title: "Categories",
+            value: dashboardStats.totalCategories ?? "—",
+            change: "Live count",
+            description: "available categories",
+            icon: Inbox,
+            color: "bg-orange-50 text-orange-600",
+        },
+        {
+            title: "Active Tools",
+            value: dashboardStats.activeTools ?? "—",
+            change: "Live count",
+            description: "currently active",
+            icon: Eye,
+            color: "bg-green-50 text-green-600",
+        },
+    ];
+
+    const recentTools = dashboard?.recentTools || [];
+    const pricingReviewCount = dashboardStats.pricingReviewCount || 0;
     return (
         <div className="space-y-8">
 
@@ -129,10 +134,10 @@ export default function AdminDashboard() {
             {/* CHART AND ACTIVITY */}
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
                 <div className="xl:col-span-2">
-                    <AnalyticsChart />
+                    <AnalyticsChart data={dashboard?.chart || []} />
                 </div>
 
-                <RecentActivity />
+                <RecentActivity activities={dashboard?.activities || []} />
             </div>
 
             {/* QUICK ACTIONS */}
@@ -231,8 +236,8 @@ export default function AdminDashboard() {
                         </thead>
 
                         <tbody className="divide-y divide-gray-100">
-                            {recentTools.map((tool) => (
-                                <tr key={tool.name} className="transition hover:bg-gray-50">
+                            {recentTools.length > 0 ? recentTools.map((tool) => (
+                                <tr key={`${tool.name}-${tool.date}`} className="transition hover:bg-gray-50">
                                     <td className="px-6 py-4">
                                         <span className="text-sm font-semibold text-gray-800">
                                             {tool.name}
@@ -257,10 +262,16 @@ export default function AdminDashboard() {
                                     </td>
 
                                     <td className="px-6 py-4 text-sm text-gray-500">
-                                        {tool.date}
+                                        {formatDate(tool.date)}
                                     </td>
                                 </tr>
-                            ))}
+                            )) : (
+                                <tr>
+                                    <td colSpan="5" className="px-6 py-10 text-center text-sm text-gray-500">
+                                        No tools have been added yet.
+                                    </td>
+                                </tr>
+                            )}
                         </tbody>
                     </table>
                 </div>
@@ -277,7 +288,9 @@ export default function AdminDashboard() {
                         </h3>
 
                         <p className="mt-1 text-xs leading-5 text-gray-600">
-                            12 AI tools need pricing verification. Review their latest official pricing.
+                            {pricingReviewCount > 0
+                                ? `${pricingReviewCount} AI tools need pricing verification. Review their latest official pricing.`
+                                : "No AI tools currently need pricing verification."}
                         </p>
 
                         <Link href="/admin/pricing" className="mt-3 inline-block text-xs font-bold text-orange-700">
@@ -295,7 +308,9 @@ export default function AdminDashboard() {
                         </h3>
 
                         <p className="mt-1 text-xs leading-5 text-gray-600">
-                            Your directory dashboard is ready for content management.
+                            {dashboardStats.totalTools !== undefined
+                                ? `${dashboardStats.totalTools} tools are currently available for management.`
+                                : "Loading directory status..."}
                         </p>
 
                         <Link href="/admin/tools" className="mt-3 inline-block text-xs font-bold text-green-700">

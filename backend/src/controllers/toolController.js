@@ -2,7 +2,27 @@ const Tool = require("../models/Tool");
 // create tool
 const createTool = async (req, res) => {
     try {
-        const { name, slug, description, websiteUrl, category, ricing, tags, status, featured } = req.body;
+        const {
+            name,
+            slug,
+            description,
+            logo,
+            websiteUrl,
+            company,
+            category,
+            pricing,
+            tags,
+            features,
+            status,
+            featured,
+        } = req.body;
+
+        if (!name?.trim() || !slug?.trim() || !description?.trim() || !websiteUrl?.trim() || !category) {
+            return res.status(400).json({
+                success: false,
+                message: "Name, slug, description, website, and category are required.",
+            });
+        }
 
         const existingTool = await Tool.findOne({
             $or: [{ name }, { slug }],
@@ -14,9 +34,19 @@ const createTool = async (req, res) => {
                 message: "Tool name or slug already exists",
             });
         }
-
         const tool = await Tool.create({
-            name, slug, description, logo, websiteUrl, category, pricing, tag, status, featured
+            name,
+            slug,
+            description,
+            logo,
+            websiteUrl,
+            company,
+            category,
+            pricing,
+            tags,
+            features,
+            status,
+            featured
         });
 
         res.status(201).json({
@@ -24,6 +54,7 @@ const createTool = async (req, res) => {
             message: "Tool created successfully",
             data: tool,
         });
+
     } catch (error) {
         res.status(500).json({
             success: false,

@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
 
 // common api request handler
 
@@ -35,7 +35,7 @@ export const getCategoryById = async (id) => {
 // create category
 
 export const createCategory = async (categoryData) => {
-    return apiRequest("categories", {
+    return apiRequest("/categories", {
         method: "POST",
         body: JSON.stringify(categoryData),
     });
@@ -54,6 +54,6 @@ export const updateCategory = async (id, categoryData) => {
 
 export const deleteCategory = async (id) => {
     return apiRequest(`/categories/${id}`, {
-        method: "Delete"
+        method: "DELETE"
     })
 }

@@ -1,22 +1,92 @@
 
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Save, Plus, X } from "lucide-react";
+import { toast } from "sonner";
+import { createTool, getToolById, updateTool } from "../../../services/toolService";
+import { getCategories } from "../../../services/categoryService";
 
-export default function AddToolPage() {
+const slugify = (value) =>
+    value
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "");
+
+function AddToolForm() {
+    const router = useRouter();
+    const searchParams = useSearchParams();
+    const editId = searchParams.get("edit");
     const [formData, setFormData] = useState({
         name: "",
         company: "",
         category: "",
-        website: "",
+        websiteUrl: "",
         pricing: "Freemium",
-        status: "Pending",
+        status: "active",
+        featured: false,
         description: "",
         logo: "",
         features: [""],
     });
+    const [categories, setCategories] = useState([]);
+    const [loadingCategories, setLoadingCategories] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+        let active = true;
+
+        const loadFormData = async () => {
+            try {
+                const [categoryResult, tool] = await Promise.all([
+                    getCategories(),
+                    editId ? getToolById(editId) : Promise.resolve(null),
+                ]);
+
+                if (active) {
+                    setCategories(categoryResult.categories || []);
+
+                    if (tool) {
+                        setFormData({
+                            name: tool.name || "",
+                            company: tool.company || "",
+                            category: tool.category?._id || tool.category || "",
+                            websiteUrl: tool.websiteUrl || "",
+                            pricing: tool.pricing || "Freemium",
+                            status: tool.status || "active",
+                            featured: Boolean(tool.featured),
+                            description: tool.description || "",
+                            logo: tool.logo || "",
+                            features: tool.features?.length
+                                ? tool.features
+                                : tool.tags?.length
+                                    ? tool.tags
+                                    : [""],
+                        });
+                    }
+                }
+            } catch (err) {
+                if (active) {
+                    setError(err.message || "Failed to load categories.");
+                    toast.error(err.message || "Failed to load tool form data.");
+                }
+            } finally {
+                if (active) {
+                    setLoadingCategories(false);
+                }
+            }
+        };
+
+        void loadFormData();
+
+        return () => {
+            active = false;
+        };
+    }, [editId]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -51,21 +121,48 @@ export default function AddToolPage() {
         }));
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
+
 
         const validFeatures = formData.features.filter(
             (feature) => feature.trim() !== ""
         );
 
-        const finalData = {
-            ...formData,
-            features: validFeatures,
-        };
+        try {
+            setSaving(true);
+            setError("");
 
-        console.log("New AI Tool:", finalData);
+            const payload = {
+                name: formData.name.trim(),
+                slug: slugify(formData.name),
+                description: formData.description.trim(),
+                logo: formData.logo.trim(),
+                websiteUrl: formData.websiteUrl.trim(),
+                company: formData.company.trim(),
+                category: formData.category,
+                pricing: formData.pricing,
+                tags: validFeatures,
+                features: validFeatures,
+                status: formData.status,
+                featured: formData.featured,
+            };
 
-        alert("Demo: AI Tool form submitted successfully!");
+            if (editId) {
+                await updateTool(editId, payload);
+                toast.success("AI tool updated successfully.");
+            } else {
+                await createTool(payload);
+                toast.success("AI tool created successfully.");
+            }
+
+            router.push("/admin/tools");
+        } catch (err) {
+            setError(err.message || "Failed to create tool.");
+            toast.error(err.message || "Failed to save AI tool.");
+        } finally {
+            setSaving(false);
+        }
     };
 
     const inputClass =
@@ -85,7 +182,7 @@ export default function AddToolPage() {
                 </Link>
 
                 <h1 className="text-2xl font-bold text-slate-900">
-                    Add New AI Tool
+                    {editId ? "Edit AI Tool" : "Add New AI Tool"}
                 </h1>
 
                 <p className="mt-1 text-sm text-slate-500">
@@ -94,6 +191,12 @@ export default function AddToolPage() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
+
+                {error && (
+                    <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                        {error}
+                    </div>
+                )}
 
                 {/* Basic Information */}
                 <section className="rounded-2xl border border-slate-200 bg-white p-6">
@@ -140,22 +243,22 @@ export default function AddToolPage() {
                                 Category *
                             </label>
                             <select
-                                required
+
                                 name="category"
                                 value={formData.category}
                                 onChange={handleChange}
                                 className={inputClass}
                             >
                                 <option value="">Select Category</option>
-                                <option value="AI Chatbot">AI Chatbot</option>
-                                <option value="AI Image">AI Image</option>
-                                <option value="AI Coding">AI Coding</option>
-                                <option value="AI Video">AI Video</option>
-                                <option value="AI Design">AI Design</option>
-                                <option value="AI Research">AI Research</option>
-                                <option value="AI Audio">AI Audio</option>
-                                <option value="AI Business">AI Business</option>
+                                {categories.map((category) => (
+                                    <option key={category._id} value={category._id}>
+                                        {category.name}
+                                    </option>
+                                ))}
                             </select>
+                            {loadingCategories && (
+                                <p className="mt-1 text-xs text-slate-500">Loading categories...</p>
+                            )}
                         </div>
 
                         <div>
@@ -165,8 +268,8 @@ export default function AddToolPage() {
                             <input
                                 required
                                 type="url"
-                                name="website"
-                                value={formData.website}
+                                name="websiteUrl"
+                                value={formData.websiteUrl}
                                 onChange={handleChange}
                                 placeholder="https://example.com"
                                 className={inputClass}
@@ -186,7 +289,6 @@ export default function AddToolPage() {
                                 <option>Free</option>
                                 <option>Freemium</option>
                                 <option>Paid</option>
-                                <option>Contact for Pricing</option>
                             </select>
                         </div>
 
@@ -200,10 +302,26 @@ export default function AddToolPage() {
                                 onChange={handleChange}
                                 className={inputClass}
                             >
-                                <option>Pending</option>
-                                <option>Published</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
                             </select>
                         </div>
+
+                        <label className="flex items-center gap-3 text-sm font-medium text-slate-700 sm:col-span-2">
+                            <input
+                                type="checkbox"
+                                name="featured"
+                                checked={formData.featured}
+                                onChange={(e) =>
+                                    setFormData((prev) => ({
+                                        ...prev,
+                                        featured: e.target.checked,
+                                    }))
+                                }
+                                className="h-4 w-4 accent-purple-600"
+                            />
+                            Feature this tool in the public directory
+                        </label>
 
                         <div className="sm:col-span-2">
                             <label className="mb-2 block text-sm font-medium">
@@ -291,14 +409,23 @@ export default function AddToolPage() {
 
                     <button
                         type="submit"
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-purple-600 px-6 py-3 text-sm font-semibold text-white hover:bg-purple-700"
+                        disabled={saving || loadingCategories}
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-purple-600 px-6 py-3 text-sm font-semibold text-white hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         <Save size={17} />
-                        Save AI Tool
+                        {saving ? "Saving..." : editId ? "Update AI Tool" : "Save AI Tool"}
                     </button>
                 </div>
 
             </form>
         </div>
+    );
+}
+
+export default function AddToolPage() {
+    return (
+        <Suspense fallback={<div className="mx-auto max-w-5xl" />}>
+            <AddToolForm />
+        </Suspense>
     );
 }

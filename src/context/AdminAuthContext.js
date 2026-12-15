@@ -8,6 +8,7 @@ import {
     useEffect,
     useState,
 } from "react";
+import { toast } from "sonner";
 
 const AdminAuthContext = createContext(null);
 
@@ -65,9 +66,11 @@ export function AdminAuthProvider({ children }) {
             }
 
             setAdmin(null);
+            toast.success("Logged out successfully.");
             return true;
         } catch (error) {
             console.error("Logout error:", error);
+            toast.error("Logout failed.");
             return false;
         }
     };

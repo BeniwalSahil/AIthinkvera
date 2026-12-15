@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
     UserCircle, Mail, Phone, MapPin, CalendarDays, Pencil, Camera, Bookmark, ExternalLink, Settings, ShieldCheck,
 } from "lucide-react";
+import { toast } from "sonner";
 
 export default function ProfilePage() {
     const [isEditing, setIsEditing] = useState(false);
@@ -25,7 +26,7 @@ export default function ProfilePage() {
 
     const handleSave = () => {
         setIsEditing(false);
-        alert("Profile updated successfully!");
+        toast.success("Profile updated successfully!");
     };
 
     return (

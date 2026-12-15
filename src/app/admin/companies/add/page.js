@@ -1,9 +1,9 @@
 
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
     ArrowLeft,
     Building2,
@@ -13,9 +13,17 @@ import {
     Save,
     X,
 } from "lucide-react";
+import { toast } from "sonner";
+import {
+    createCompany,
+    getCompanyById,
+    updateCompany,
+} from "../../../services/companyService";
 
-export default function AddCompanyPage() {
+function CompanyForm() {
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const editId = searchParams.get("edit");
 
     const [formData, setFormData] = useState({
         name: "",
@@ -29,6 +37,59 @@ export default function AddCompanyPage() {
         status: "Active",
     });
 
+
+    const [loading, setLoading] = useState(false);
+    const [loadingCompany, setLoadingCompany] = useState(Boolean(editId));
+    const [message, setMessage] = useState({
+        type: "",
+        text: ""
+    });
+
+    useEffect(() => {
+        if (!editId) {
+            return undefined;
+        }
+
+        let active = true;
+
+        const loadCompany = async () => {
+            try {
+                const result = await getCompanyById(editId);
+                if (active && result.data) {
+                    setFormData({
+                        name: result.data.name || "",
+                        website: result.data.website || "",
+                        email: result.data.email || "",
+                        category: result.data.category || "",
+                        foundedYear: result.data.foundedYear || "",
+                        headquarters: result.data.headquarters || "",
+                        logo: result.data.logo || "",
+                        description: result.data.description || "",
+                        status: result.data.status || "Active",
+                    });
+                }
+            } catch (error) {
+                if (active) {
+                    setMessage({
+                        type: "error",
+                        text: error.message || "Failed to load company",
+                    });
+                    toast.error(error.message || "Failed to load company");
+                }
+            } finally {
+                if (active) {
+                    setLoadingCompany(false);
+                }
+            }
+        };
+
+        void loadCompany();
+
+        return () => {
+            active = false;
+        };
+    }, [editId]);
+
     const handleChange = (e) => {
         setFormData({
             ...formData,
@@ -36,15 +97,61 @@ export default function AddCompanyPage() {
         });
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
+
         e.preventDefault();
 
-        // Frontend demo only
-        console.log("New Company:", formData);
-        alert("Company added successfully in demo mode!");
+        if (loading) return;
 
-        router.push("/admin/companies");
-    };
+        try {
+            setLoading(true);
+            setMessage({ type: "", text: "" });
+
+            const payload = {
+                ...formData,
+                foundedYear: formData.foundedYear
+                    ? Number(formData.foundedYear) : undefined,
+            };
+
+            const result = editId
+                ? await updateCompany(editId, payload)
+                : await createCompany(payload);
+
+            setMessage({
+                type: "success",
+                text: result.message || "Company added successfully"
+            });
+            toast.success(
+                result.message || (editId ? "Company updated successfully" : "Company added successfully")
+            );
+
+            setFormData({
+                name: "",
+                website: "",
+                email: "",
+                category: "",
+                foundedYear: "",
+                headquarters: "",
+                logo: "",
+                description: "",
+                status: "Active"
+            });
+
+            setTimeout(() => {
+                router.push("/admin/companies");
+            }, 1000);
+
+        } catch (error) {
+            setMessage({
+                type: "error",
+                text: error.message || "Something went wrong"
+            });
+            toast.error(error.message || "Something went wrong");
+        } finally {
+            setLoading(false);
+        }
+
+    }
 
     return (
         <div className="space-y-6">
@@ -61,7 +168,7 @@ export default function AddCompanyPage() {
 
                     <div>
                         <h1 className="text-2xl font-bold text-gray-900">
-                            Add New Company
+                            {editId ? "Edit Company" : "Add New Company"}
                         </h1>
                         <p className="mt-1 text-sm text-gray-500">
                             Add a new AI company to your directory.
@@ -74,6 +181,14 @@ export default function AddCompanyPage() {
                 </span>
             </div>
 
+            {
+                message.text && (
+                    <div className={`rounded-xl p-4 text-sm font-medium ${message.type === "success" ? "bg-green-50 text-green-700 border border-green-200 " : "bg-red-50 text-red-700 border border-red-200"
+                        }`}>
+                        {message.text}
+                    </div>
+                )
+            }
             <form onSubmit={handleSubmit} className="space-y-6">
 
                 {/* Basic Information */}
@@ -281,16 +396,43 @@ export default function AddCompanyPage() {
                         Cancel
                     </Link>
 
+
                     <button
+                        type="submit"
+                        disabled={loading || loadingCompany}
+                        className="flex items-center justify-center gap-2 rounded-xl bg-purple-600 px-6 py-3 text-sm font-bold text-white hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        {loading || loadingCompany ? (
+                            <>
+                                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                                Saving Company...
+                            </>
+                        ) : (
+                            <>
+                                <Save size={18} />
+                                {editId ? "Update Company" : "Save Company"}
+                            </>
+                        )}
+                    </button>
+
+                    {/* <button
                         type="submit"
                         className="flex items-center justify-center gap-2 rounded-xl bg-purple-600 px-6 py-3 text-sm font-bold text-white hover:bg-purple-700"
                     >
                         <Save size={18} />
                         Save Company
-                    </button>
+                    </button> */}
                 </div>
 
             </form>
         </div>
+    );
+}
+
+export default function AddCompanyPage() {
+    return (
+        <Suspense fallback={<div className="min-h-[400px]" />}>
+            <CompanyForm />
+        </Suspense>
     );
 }

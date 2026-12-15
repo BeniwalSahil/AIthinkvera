@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MessageCircle, Image, Code, Palette, Headphones, Video, Search, ArrowUpRight, Sparkles } from "lucide-react";
 import { tools } from "@/data/tools";
+// import { useEffect, useState } from "react";
 
 const categories = [
     {
@@ -49,6 +50,32 @@ const categories = [
 
 export default function CategoriesPage() {
 
+    // const [categories, setCategories] = useState([]);
+    // const [search, setSearch] = useState("");
+    // const [category, setCategory] = useState("all");
+    // const [page, setPage] = useState(1);
+    // const [total, setTotal] = useState(0);
+    // const [load, setLoading] = useState("loading");
+    // const [error, setError] = useState("");
+
+    // const limit = 10;
+
+
+    // useEffect(() => {
+    //     const fetchCategories = async () => {
+    //         try {
+    //             const response = await fetch("https://dummyjson.com/products/category-list");
+    //             const data = await response.json();
+    //             setCategories(data);
+    //         } catch (error) {
+    //             console.error(error);
+    //         }
+    //     };
+    //     fetchCategories();
+    // }, []);
+
+
+
     return (
         <div className="min-h-screen bg-slate-50">
             {/* Hero section set here */}
@@ -72,7 +99,7 @@ export default function CategoriesPage() {
             {/** Categories Section SetUp */}
             <section className="mx-auto max-w-7xl px-5 py-16">
                 <div className="mb-10">
-                    <p className="text-sm font-semibold uppcase tracking-wide text-shadow-purple-600">
+                    <p className="text-sm font-semibold uppercase tracking-wide text-purple-600">
                         Browse Categories
                     </p>
                     <h2 className="mt-2 text-3xl font-bold text-slate-900">

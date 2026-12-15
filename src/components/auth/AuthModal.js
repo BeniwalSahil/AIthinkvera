@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { X, Eye, EyeOff, Sparkles } from "lucide-react";
+import { toast } from "sonner";
 
 export default function AuthModal({ isOpen, onClose, onSuccess }) {
     const [activeTab, setActiveTab] = useState("login");
@@ -49,7 +50,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
             activeTab === "register" &&
             formData.password !== formData.confirmPassword
         ) {
-            alert("Passwords do not match!");
+            toast.error("Passwords do not match!");
             return;
         }
 

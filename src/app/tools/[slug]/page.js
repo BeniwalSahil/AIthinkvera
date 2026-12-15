@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
-    ArrowLeft, ExternalLink, Star, CheckCircle2, XCircle, Sparkles, Globe, CalendarDays, Monitor, Tag,
+    ArrowLeft, Star, CheckCircle2, XCircle, Sparkles, Globe, CalendarDays, Monitor, Tag,
 } from "lucide-react";
 
 import { tools } from "@/data/tools";
@@ -106,13 +106,13 @@ export default async function ToolDetailsPage({ params }) {
                                 Pros
                             </h2>
                             <div className="mt-5 space-y-4">
-                                {(tools.pros || []).map((item, index) => (
+                                {(tool.pros || []).map((item, index) => (
                                     <p key={index} className="flex gap-2 text-sm text-slate-600">
                                         <CheckCircle2 size={17} className="shrink-0 text-green-500" />
                                         {item}
                                     </p>
                                 ))}
-                                {!tools.pros?.length && (
+                                {!tool.pros?.length && (
                                     <p className="text-sm text-slate-500">
                                         Pros information is not available yet.
                                     </p>
@@ -155,7 +155,7 @@ export default async function ToolDetailsPage({ params }) {
                                 <Globe className="shrink-0 text-purple-600" size={20} />
                                 <div>
                                     <p className="text-xs text-slate-400">Company</p>
-                                    <p className="mt-1 font-semibold text-slte-800">
+                                    <p className="mt-1 font-semibold text-slate-800">
                                         {tool.company || "Not available"}
                                     </p>
                                 </div>

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
     Search,
     Plus,
@@ -18,6 +18,13 @@ import {
     BriefcaseBusiness,
     Palette,
 } from "lucide-react";
+import {
+    createCategory,
+    deleteCategory,
+    getCategories,
+    updateCategory,
+} from "../../services/categoryService";
+import { toast } from "sonner";
 
 const initialCategories = [
     {
@@ -126,6 +133,13 @@ const emptyForm = {
     status: "Active",
 };
 
+const mapCategory = (category) => ({
+    ...category,
+    id: category._id || category.id,
+    status: category.status?.toLowerCase() === "active" ? "Active" : "Inactive",
+    tools: Number(category.tools || 0),
+});
+
 export default function CategoriesPage() {
     const [categories, setCategories] = useState(initialCategories);
     const [search, setSearch] = useState("");
@@ -133,6 +147,31 @@ export default function CategoriesPage() {
     const [showModal, setShowModal] = useState(false);
     const [editingId, setEditingId] = useState(null);
     const [formData, setFormData] = useState(emptyForm);
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState("");
+
+    const loadCategories = useCallback(async () => {
+        try {
+            setLoading(true);
+            setError("");
+            const result = await getCategories();
+            setCategories((result.categories || []).map(mapCategory));
+        } catch (err) {
+            setError(err.message || "Failed to load categories.");
+            toast.error(err.message || "Failed to load categories.");
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        const timeoutId = window.setTimeout(() => {
+            void loadCategories();
+        }, 0);
+
+        return () => window.clearTimeout(timeoutId);
+    }, [loadCategories]);
 
     const filteredCategories = categories.filter((category) => {
         const matchesSearch =
@@ -186,8 +225,10 @@ export default function CategoriesPage() {
         }));
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
+
+
 
         const duplicate = categories.some(
             (category) =>
@@ -196,43 +237,55 @@ export default function CategoriesPage() {
         );
 
         if (duplicate) {
-            alert("This category slug already exists.");
+            setError("This category slug already exists.");
+            toast.error("This category slug already exists.");
             return;
         }
 
-        if (editingId) {
-            setCategories((prev) =>
-                prev.map((category) =>
-                    category.id === editingId
-                        ? { ...category, ...formData }
-                        : category
-                )
-            );
-        } else {
-            setCategories((prev) => [
-                ...prev,
-                {
-                    ...formData,
-                    id: Date.now(),
-                    tools: 0,
-                },
-            ]);
-        }
+        try {
+            setSaving(true);
+            setError("");
 
-        setShowModal(false);
-        setFormData(emptyForm);
-        setEditingId(null);
+            const payload = {
+                name: formData.name.trim(),
+                slug: formData.slug.trim().toLowerCase(),
+                description: formData.description.trim(),
+                icon: formData.icon,
+                status: formData.status.toLowerCase(),
+            };
+
+            if (editingId) {
+                await updateCategory(editingId, payload);
+                toast.success("Category updated successfully.");
+            } else {
+                await createCategory(payload);
+                toast.success("Category created successfully.");
+            }
+
+            await loadCategories();
+            setShowModal(false);
+            setFormData(emptyForm);
+            setEditingId(null);
+        } catch (err) {
+            setError(err.message || "Failed to save category.");
+            toast.error(err.message || "Failed to save category.");
+        } finally {
+            setSaving(false);
+        }
     };
 
-    const handleDelete = (id) => {
-        if (
-            window.confirm(
-                "Are you sure? Deleting a category may affect its associated tools."
-            )
-        ) {
-            setCategories((prev) =>
-                prev.filter((category) => category.id !== id)
-            );
+    const handleDelete = async (id) => {
+        if (!window.confirm("Are you sure? Deleting a category may affect its associated tools.")) {
+            return;
+        }
+
+        try {
+            setError("");
+            await deleteCategory(id);
+            await loadCategories();
+        } catch (err) {
+            setError(err.message || "Failed to delete category.");
+            toast.error(err.message || "Failed to delete category.");
         }
     };
 
@@ -261,6 +314,19 @@ export default function CategoriesPage() {
                     Add Category
                 </button>
             </div>
+
+            {error && (
+                <div className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    <span>{error}</span>
+                    <button
+                        type="button"
+                        onClick={loadCategories}
+                        className="font-semibold text-purple-600 hover:text-purple-700"
+                    >
+                        Retry
+                    </button>
+                </div>
+            )}
 
             {/* Stats */}
             <div className="grid gap-4 sm:grid-cols-3">
@@ -510,9 +576,14 @@ export default function CategoriesPage() {
 
                                 <button
                                     type="submit"
-                                    className="rounded-xl bg-purple-600 px-5 py-3 text-sm font-semibold text-white hover:bg-purple-700"
+                                    disabled={saving || loading}
+                                    className="rounded-xl bg-purple-600 px-5 py-3 text-sm font-semibold text-white hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
                                 >
-                                    {editingId ? "Update Category" : "Save Category"}
+                                    {saving
+                                        ? "Saving..."
+                                        : editingId
+                                            ? "Update Category"
+                                            : "Save Category"}
                                 </button>
                             </div>
                         </form>

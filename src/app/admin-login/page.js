@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+import { toast } from "sonner";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 
 export default function AdminLogin() {
@@ -25,6 +26,7 @@ export default function AdminLogin() {
 
         if (!email.trim() || !password) {
             setError("Please enter email and password.");
+            toast.error("Please enter email and password.");
             return;
         }
 
@@ -50,6 +52,7 @@ export default function AdminLogin() {
 
             if (!response.ok) {
                 setError(data.message || "Login failed. Please try again.");
+                toast.error(data.message || "Login failed. Please try again.");
                 return;
             }
 
@@ -58,10 +61,12 @@ export default function AdminLogin() {
             const isAdminLoggedIn = await checkAdmin();
 
             if (isAdminLoggedIn) {
+                toast.success("Login successful.");
                 router.replace("/admin");
                 router.refresh();
             } else {
                 setError("Login successful, but session verification failed.");
+                toast.error("Login session verification failed.");
             }
 
         } catch (error) {
@@ -69,6 +74,7 @@ export default function AdminLogin() {
             setError(
                 "Unable to connect to server. Please check your backend."
             );
+            toast.error("Unable to connect to server. Please check your backend.");
         } finally {
             setLoading(false);
         }

@@ -1,7 +1,6 @@
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
 
-// Get all tools
 export const getAllTools = async () => {
     const response = await fetch(`${API_URL}/tools`, {
         method: "GET",
@@ -16,7 +15,6 @@ export const getAllTools = async () => {
 
     return result.data;
 };
-
 // Get single tool
 export const getToolById = async (id) => {
     const response = await fetch(`${API_URL}/tools/${id}`, {

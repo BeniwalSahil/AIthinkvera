@@ -2,7 +2,7 @@ import "./globals.css";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
 import Providers from "@/components/providers/AdminAuthProvider";
-
+import { Toaster } from "sonner";
 
 export const metadata = {
   title: "AIthinkvera - Explore AI. Discover Possibilities.",
@@ -16,6 +16,12 @@ export default function RootLayout({ children }) {
         <Providers>
           <Navbar />
           <main>{children}</main>
+          <Toaster
+            position="bottom-right"
+            richColors
+            closeButton
+            duration={3000}
+          />
           <Footer />
         </Providers>
       </body>

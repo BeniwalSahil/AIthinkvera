@@ -1,11 +1,24 @@
-const { FaS } = require("react-icons/fa6");
 const Category = require("../models/Category");
+const Tool = require("../models/Tool");
+
+const defaultCategories = [
+    { name: "AI Chatbot", slug: "ai-chatbot", description: "AI assistants and conversational platforms.", icon: "MessageSquare" },
+    { name: "AI Image", slug: "ai-image", description: "Tools for generating and editing AI images.", icon: "Image" },
+    { name: "AI Coding", slug: "ai-coding", description: "AI-powered coding and development assistants.", icon: "Code" },
+    { name: "AI Video", slug: "ai-video", description: "AI video generation and editing platforms.", icon: "Video" },
+    { name: "AI Audio", slug: "ai-audio", description: "AI voice, music and audio generation tools.", icon: "Mic" },
+    { name: "AI Research", slug: "ai-research", description: "Research, analysis and knowledge discovery tools.", icon: "Brain" },
+    { name: "AI Business", slug: "ai-business", description: "AI tools for business productivity and operations.", icon: "BriefcaseBusiness" },
+    { name: "AI Design", slug: "ai-design", description: "Creative design and graphic generation tools.", icon: "Palette" },
+];
 // create category
 const createCategory = async (req, res) => {
     try {
         const { name, slug, description, icon, status } = req.body;
+        const normalizedName = name?.trim();
+        const normalizedSlug = slug?.trim().toLowerCase();
 
-        if (!name || !slug) {
+        if (!normalizedName || !normalizedSlug) {
             return res.status(400).json({
                 success: false,
                 message: "Category name and slug are required.",
@@ -14,25 +27,30 @@ const createCategory = async (req, res) => {
 
         const existingCategory = await Category.findOne({
             $or: [
-                { name: name.trim() },
-                { slug: slug.trim().toLowerCase() }
+                { name: normalizedName },
+                { slug: normalizedSlug }
             ],
         });
 
         if (existingCategory) {
             return res.status(409).json({
                 success: false,
-                messsage: "Category already exists."
+                message: "Category already exists."
             });
         }
 
-        const Category = await Category.create({
-            name, slug, description, icon, status
+        const category = await Category.create({
+            name: normalizedName,
+            slug: normalizedSlug,
+            description: description?.trim(),
+            icon,
+            status: status?.toLowerCase() || "active",
         });
 
         return res.status(201).json({
             success: true,
-            message: "Category created successfully."
+            message: "Category created successfully.",
+            data: category,
         });
     } catch (error) {
         console.error("Create Category Error:", error.message);
@@ -47,14 +65,26 @@ const createCategory = async (req, res) => {
 // get all category
 const getAllCategories = async (req, res) => {
     try {
-        const categories = await Category.find().sort({
+        let categories = await Category.find().sort({
             createdAt: -1,
         })
 
+        if (categories.length === 0) {
+            await Category.insertMany(defaultCategories);
+            categories = await Category.find().sort({ createdAt: -1 });
+        }
+
+        const categoriesWithCounts = await Promise.all(
+            categories.map(async (category) => ({
+                ...category.toObject(),
+                tools: await Tool.countDocuments({ category: category._id }),
+            }))
+        );
+
         return res.status(200).json({
             success: true,
-            total: categories.length,
-            categories,
+            total: categoriesWithCounts.length,
+            categories: categoriesWithCounts,
         });
     } catch (error) {
         console.error("Get Categories Error:", error.message);
@@ -96,10 +126,25 @@ const getCategoryById = async (req, res) => {
 const updateCategory = async (req, res) => {
     try {
         const { name, slug, description, icon, status } = req.body;
+        const normalizedName = name?.trim();
+        const normalizedSlug = slug?.trim().toLowerCase();
+
+        if (!normalizedName || !normalizedSlug) {
+            return res.status(400).json({
+                success: false,
+                message: "Category name and slug are required.",
+            });
+        }
 
         const category = await Category.findByIdAndUpdate(
             req.params.id,
-            { name, slug, description, icon, status },
+            {
+                name: normalizedName,
+                slug: normalizedSlug,
+                description: description?.trim(),
+                icon,
+                status: status?.toLowerCase() || "active",
+            },
             {
                 new: true,
                 runValidators: true
@@ -131,7 +176,16 @@ const updateCategory = async (req, res) => {
 
 const deleteCategory = async (req, res) => {
     try {
-        const category = await Category.findByIdAndUpdate(req.params.id);
+        const linkedTools = await Tool.countDocuments({ category: req.params.id });
+
+        if (linkedTools > 0) {
+            return res.status(409).json({
+                success: false,
+                message: "This category cannot be deleted while tools are linked to it.",
+            });
+        }
+
+        const category = await Category.findByIdAndDelete(req.params.id);
 
         if (!category) {
             return res.status(404).json({

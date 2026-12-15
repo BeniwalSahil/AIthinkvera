@@ -15,7 +15,8 @@
     "react-dom": "19.3.0",
     "react-icon": "^1.0.0",
     "react-icons": "^5.7.0",
-    "recharts": "^3.11.3"
+    "recharts": "^3.11.3",
+    "sonner": "^2.0.8"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

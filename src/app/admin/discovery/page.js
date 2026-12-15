@@ -17,6 +17,7 @@ import {
     Bot,
     AlertCircle,
 } from "lucide-react";
+import { toast } from "sonner";
 
 const initialDiscoveries = [
     {
@@ -141,7 +142,7 @@ export default function DiscoveryPage() {
                 </div>
 
                 <button
-                    onClick={() => alert("Discovery scanning will be connected later.")}
+                    onClick={() => toast.info("Discovery scanning will be connected later.")}
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-purple-600 px-5 py-3 text-sm font-semibold text-white hover:bg-purple-700"
                 >
                     <RefreshCw size={17} />

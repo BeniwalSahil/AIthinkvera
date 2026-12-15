@@ -12,6 +12,9 @@ const app = express();
 
 const authRoutes = require("./src/routes/authRoutes");
 const toolRoutes = require("./src/routes/toolRoutes");
+const companyRoutes = require("./src/routes/companyRoutes");
+const dashboardRoutes = require("./src/routes/dashboardRoutes");
+
 app.use(helmet());
 
 const frontendOrigin =
@@ -20,7 +23,16 @@ const frontendOrigin =
     "http://localhost:3000";
 
 app.use(cors({
-    origin: frontendOrigin,
+    origin: (origin, callback) => {
+        const isLocalDevelopmentOrigin =
+            !origin || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+
+        if (origin === frontendOrigin || isLocalDevelopmentOrigin) {
+            return callback(null, true);
+        }
+
+        return callback(new Error("Origin is not allowed by CORS"));
+    },
     credentials: true,
 }));
 
@@ -34,7 +46,8 @@ if (process.env.NODE_ENV !== "production") {
 
 app.use("/api/categories", categoryRoutes);
 app.use("/api/tools", toolRoutes);
-
+app.use("/api/companies", companyRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 app.get("/api/health", (req, res) => {
     res.status(200).json({

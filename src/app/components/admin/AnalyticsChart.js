@@ -2,24 +2,9 @@
 
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, } from "recharts";
 
-const data = [
-    { montn: "Jan", tools: 40 },
-    { month: "Feb", tools: 65 },
-    { month: "Mar", tools: 55 },
-    { month: "Apr", tools: 90 },
-    { month: "May", tools: 75 },
-    { month: "Jun", tools: 120 },
-    { month: "Jul", tools: 105 },
-    { month: "Aug", tools: 145 },
-    { month: "Sep", tools: 130 },
-    { month: "Oct", tools: 170 },
-    { month: "Nov", tools: 190 },
-    { month: "Dec", tools: 220 },
-];
-
-export default function AnalyticsChart() {
+export default function AnalyticsChart({ data = [] }) {
     return (
-        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-gray-100 bg-white p-10 shadow-sm">
             <div className="mb-6 flex flex-wrap items-center  justify-between gap-3">
                 <div>
                     <h3 className="font-bold text-gray-900">
