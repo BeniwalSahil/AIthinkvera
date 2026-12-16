@@ -327,7 +327,6 @@ export default function ToolsPage() {
                                     </tr>
                                 ))
                             )}
-
                         </tbody>
                     </table>
                 </div>

@@ -11,6 +11,7 @@ export default function ToolCard({ tool }) {
 
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [showAuth, setShowAuth] = useState(false);
+    const [imageError, setImageError] = useState(false);
 
     const handleVisitWebsite = () => {
         if (isLoggedIn) {
@@ -28,6 +29,9 @@ export default function ToolCard({ tool }) {
         window.open(tool.website, "_blank", "noopener,noreferrer");
     };
 
+    const detailsUrl = tool.detailsUrl || `/tools/${tool.slug}`;
+    const isExternalDetailsUrl = detailsUrl.startsWith("http");
+
 
     return (
         <>
@@ -35,7 +39,21 @@ export default function ToolCard({ tool }) {
             <div className="group rounded-2xl border border-gray-200 bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-purple-300 hover:shadow-lg">
                 <div className="flex items-start justify-between">
                     <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-gray-100 bg-gray-50 p-2">
-                        <Image src={tool.logo} alt={`${tool.name} logo`} width={40} height={40} unoptimized className="h-10 w-10 object-contain" />
+                        {tool.logo && !imageError ? (
+                            <Image
+                                src={tool.logo}
+                                alt={`${tool.name} logo`}
+                                width={40}
+                                height={40}
+                                unoptimized
+                                onError={() => setImageError(true)}
+                                className="h-10 w-10 object-contain"
+                            />
+                        ) : (
+                            <span className="text-sm font-bold text-purple-600" aria-hidden="true">
+                                {tool.name?.charAt(0) || "AI"}
+                            </span>
+                        )}
                     </div>
                     {tool.featured && (
                         <span className="rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-600">
@@ -46,12 +64,12 @@ export default function ToolCard({ tool }) {
 
                 <div className="mt-5">
                     <div className="flex items-center justify-between">
-                        <h3 className="text-lg font-bold text-gray-900">
+                        <h3 className="text-sm font-bold text-gray-900">
                             {tool.name}
                         </h3>
                         <div className="flex items-center gap-1 text-sm font-semibold text-amber-500">
                             <Star size={15} fill="currentColor" />
-                            {tool.rating}
+                            {tool.rating ?? "—"}
                         </div>
                     </div>
                     <p className="mt-2 text-sm font-medium text-purple-600">
@@ -81,10 +99,17 @@ export default function ToolCard({ tool }) {
                             <ExternalLink size={18} />
                         </button>
 
-                        <Link href={`/tools/${tool.slug}`} className="flex items-center gap-1 text-sm font-semibold text-purple-600 hover:text-purple-700">
-                            Details
-                            <ArrowUpRight size={16} />
-                        </Link>
+                        {isExternalDetailsUrl ? (
+                            <a href={detailsUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-sm font-semibold text-purple-600 hover:text-purple-700">
+                                Details
+                                <ArrowUpRight size={16} />
+                            </a>
+                        ) : (
+                            <Link href={detailsUrl} className="flex items-center gap-1 text-sm font-semibold text-purple-600 hover:text-purple-700">
+                                Details
+                                <ArrowUpRight size={16} />
+                            </Link>
+                        )}
                     </div>
                     {/* <div className="flex items-center gap-3">
 
