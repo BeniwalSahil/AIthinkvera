@@ -4,7 +4,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ExternalLink, Star, ArrowUpRight } from "lucide-react";
+import { ExternalLink, Star, ArrowUpRight, Sparkles } from "lucide-react";
 import AuthModal from "@/components/auth/AuthModal";
 
 export default function ToolCard({ tool }) {
@@ -28,6 +28,9 @@ export default function ToolCard({ tool }) {
         window.open(tool.website, "_blank", "noopener,noreferrer");
     };
 
+    const detailsUrl = tool.detailsUrl || `/tools/${tool.slug}`;
+    const isExternalDetailsUrl = detailsUrl.startsWith("http");
+
 
     return (
         <>
@@ -35,7 +38,11 @@ export default function ToolCard({ tool }) {
             <div className="group rounded-2xl border border-gray-200 bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-purple-300 hover:shadow-lg">
                 <div className="flex items-start justify-between">
                     <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-gray-100 bg-gray-50 p-2">
-                        <Image src={tool.logo} alt={`${tool.name} logo`} width={40} height={40} unoptimized className="h-10 w-10 object-contain" />
+                        {tool.logo ? (
+                            <Image src={tool.logo} alt={`${tool.name} logo`} width={40} height={40} unoptimized className="h-10 w-10 object-contain" />
+                        ) : (
+                            <Sparkles className="text-purple-600" size={24} />
+                        )}
                     </div>
                     {tool.featured && (
                         <span className="rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-600">
@@ -51,7 +58,7 @@ export default function ToolCard({ tool }) {
                         </h3>
                         <div className="flex items-center gap-1 text-sm font-semibold text-amber-500">
                             <Star size={15} fill="currentColor" />
-                            {tool.rating}
+                            {tool.rating ?? "—"}
                         </div>
                     </div>
                     <p className="mt-2 text-sm font-medium text-purple-600">
@@ -81,10 +88,17 @@ export default function ToolCard({ tool }) {
                             <ExternalLink size={18} />
                         </button>
 
-                        <Link href={`/tools/${tool.slug}`} className="flex items-center gap-1 text-sm font-semibold text-purple-600 hover:text-purple-700">
-                            Details
-                            <ArrowUpRight size={16} />
-                        </Link>
+                        {isExternalDetailsUrl ? (
+                            <a href={detailsUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-sm font-semibold text-purple-600 hover:text-purple-700">
+                                Details
+                                <ArrowUpRight size={16} />
+                            </a>
+                        ) : (
+                            <Link href={detailsUrl} className="flex items-center gap-1 text-sm font-semibold text-purple-600 hover:text-purple-700">
+                                Details
+                                <ArrowUpRight size={16} />
+                            </Link>
+                        )}
                     </div>
                     {/* <div className="flex items-center gap-3">
 

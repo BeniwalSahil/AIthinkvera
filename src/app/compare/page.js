@@ -1,27 +1,82 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeftRight, Check, X, Star, ExternalLink, Sparkles, } from "lucide-react";
-
-import { tools } from "@/data/tools";
+import { ArrowLeftRight, Check, X, ExternalLink, Sparkles } from "lucide-react";
+// import { tools } from "@/data/tools";
 
 export default function ComparePage() {
+
+    const [tools, setTools] = useState([]);
+    const [loading, setLoading] = useState(true);
     const [firstTool, setFirstTool] = useState("");
     const [secondTool, setSecondTool] = useState("");
 
-    const toolA = tools.find((tool) => tool.slug === firstTool);
-    const toolB = tools.find((tool) => tool.slug === secondTool);
+    useEffect(() => {
+        async function fetchTools() {
+            try {
+                const res = await fetch("https://usewhichtool.com/data/tools.json");
+                if (!res.ok) throw new Error("Failed to load tools");
+                const data = await res.json();
+                setTools(data.tools || []);
+            } catch (err) {
+                console.error(err);
+            } finally {
+                setLoading(false);
+            }
+        }
+        fetchTools();
+    }, []);
+
+
+
+    const toolA = tools.find((tool) => tool.id === firstTool);
+    const toolB = tools.find((tool) => tool.id === secondTool);
 
     const comparisonRows = [
-        { label: "Category", key: "category" },
-        { label: "Pricing", key: "pricing" },
-        { label: "Rating", key: "rating" },
-        { label: "Company", key: "company" },
-        { label: "Platforms", key: "platforms" },
-        { label: "Best For", key: "bestFor" },
+        { label: "Category", key: "categories" },
+        { label: "Pricing Type", key: "pricingType" },
+        { label: "Pricing Details", key: "pricingSummary" },
+        { label: "Verdict", key: "verdict" },
+        { label: "Best For", key: "useCases" },
+        { label: "Strengths", key: "strengths" },
+        { label: "Limitations", key: "limitations" },
     ];
+
+    const renderCell = (tool, key) => {
+        if (key === "categories") {
+            return tool.categories?.map((c) => c.name).join(", ") || "Not available";
+        }
+        if (key === "pricingType") {
+            return tool.pricing?.type || "Not available";
+        }
+        if (key === "pricingSummary") {
+            return tool.pricing?.summary || "Not available";
+        }
+        if (key === "strengths" || key === "limitations") {
+            const list = tool[key] || [];
+            if (!list.length) return "Not available";
+            return (
+                <ul className="space-y-1.5 text-left">
+                    {list.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                            {key === "strengths" ? (
+                                <Check size={15} className="mt-0.5 shrink-0 text-green-600" />
+                            ) : (
+                                <X size={15} className="mt-0.5 shrink-0 text-red-500" />
+                            )}
+                            <span>{item}</span>
+                        </li>
+                    ))}
+                </ul>
+            );
+        }
+        if (Array.isArray(tool[key])) {
+            return tool[key].join(", ") || "Not available";
+        }
+        return tool[key] || "Not available";
+    }
 
     return (
         <div className="min-h-screen bg-slate-50">
@@ -53,8 +108,10 @@ export default function ComparePage() {
 
                         <select value={firstTool} onChange={(e) => setFirstTool(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white p-3 outline-none focus:border-purple-500">
                             <option value="">Choose AI Tool</option>
+
                             {tools.map((tool) => (
-                                <option key={tool.id} value={tool.slug} disabled={tool.slug === secondTool}>
+
+                                <option key={tool.id} value={tool.id} disabled={tool.id === secondTool}>
                                     {tool.name}
                                 </option>
                             ))}
@@ -67,7 +124,7 @@ export default function ComparePage() {
                         <select value={secondTool} onChange={(e) => setSecondTool(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white p-3 outline-none focus:border-purple-500">
                             <option value="">Choose AI Tool</option>
                             {tools.map((tool) => (
-                                <option key={tool.id} value={tool.slug} disabled={tool.slug === firstTool}>
+                                <option key={tool.id} value={tool.id} disabled={tool.id === firstTool}>
                                     {tool.name}
                                 </option>
                             ))}
@@ -106,6 +163,20 @@ export default function ComparePage() {
                                     {row.label}
                                 </div>
                                 <div className="break-words p-4 text-center text-sm text-slate-800">
+                                    {renderCell(toolA, row.key)}
+                                </div>
+                                <div className="break-words p-4 text-center text-sm text-slate-800">
+                                    {renderCell(toolB, row.key)}
+                                </div>
+                            </div>
+                        ))}
+
+                        {/* {comparisonRows.map((row) => (
+                            <div key={row.key} className="grid grid-cols-3 border-b border-slate-100 last:border-0">
+                                <div className="p-4 text-sm font-semibold text-slate-600">
+                                    {row.label}
+                                </div>
+                                <div className="break-words p-4 text-center text-sm text-slate-800">
                                     {row.key === "rating" ? (
                                         <span className="inline-flex items-center gap-1">
                                             <Star size={15} className="fill-yellow-400 text-yellow-400" />
@@ -131,14 +202,14 @@ export default function ComparePage() {
                                     )}
                                 </div>
                             </div>
-                        ))}
+                        ))} */}
 
                         <div className="grid grid-cols-2 gap-4 p-5">
-                            <Link href={`/tools/${toolA.slug}`} className="flex items-center justify-center gap-2 rounded-xl bg-purple-600 px-4 py-3 text-sm font-semibold text-white hover:bg-purple-700">
+                            <Link href={`/tools/${toolA.id}`} className="flex items-center justify-center gap-2 rounded-xl bg-purple-600 px-4 py-3 text-sm font-semibold text-white hover:bg-purple-700">
                                 View {toolA.name}
                                 <ExternalLink size={16} />
                             </Link>
-                            <Link href={`/tools/${toolB.slug}`} className="flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800">
+                            <Link href={`/tools/${toolB.id}`} className="flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800">
                                 View {toolB.name}
                                 <ExternalLink size={16} />
                             </Link>
