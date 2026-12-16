@@ -19,6 +19,17 @@ export function normalizeTool(tool) {
     const categoryIds = remoteCategories.length
         ? remoteCategories.map((category) => category.id)
         : categoryNames.map(toCategoryId);
+    const website = tool.website || tool.officialUrl || "";
+    let logo = tool.logo || null;
+
+    if (!logo && website) {
+        try {
+            const hostname = new URL(website).hostname;
+            logo = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=128`;
+        } catch {
+            logo = null;
+        }
+    }
 
     return {
         ...tool,
@@ -31,9 +42,9 @@ export function normalizeTool(tool) {
         pricing: typeof tool.pricing === "string"
             ? tool.pricing
             : tool.pricing?.type || "Pricing unavailable",
-        website: tool.website || tool.officialUrl || "",
+        website,
         detailsUrl: tool.detailsUrl || tool.page || "",
-        logo: tool.logo || null,
+        logo,
         rating: tool.rating ?? null,
         featured: Boolean(tool.featured),
     };

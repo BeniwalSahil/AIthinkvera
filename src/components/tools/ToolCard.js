@@ -11,6 +11,7 @@ export default function ToolCard({ tool }) {
 
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [showAuth, setShowAuth] = useState(false);
+    const [imageError, setImageError] = useState(false);
 
     const handleVisitWebsite = () => {
         if (isLoggedIn) {
@@ -38,10 +39,27 @@ export default function ToolCard({ tool }) {
             <div className="group rounded-2xl border border-gray-200 bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-purple-300 hover:shadow-lg">
                 <div className="flex items-start justify-between">
                     <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-gray-100 bg-gray-50 p-2">
+<<<<<<< HEAD
                         {tool.logo ? (
                             <Image src={tool.logo} alt={`${tool.name} logo`} width={40} height={40} unoptimized className="h-10 w-10 object-contain" />
                         ) : (
                             <Sparkles className="text-purple-600" size={24} />
+=======
+                        {tool.logo && !imageError ? (
+                            <Image
+                                src={tool.logo}
+                                alt={`${tool.name} logo`}
+                                width={40}
+                                height={40}
+                                unoptimized
+                                onError={() => setImageError(true)}
+                                className="h-10 w-10 object-contain"
+                            />
+                        ) : (
+                            <span className="text-sm font-bold text-purple-600" aria-hidden="true">
+                                {tool.name?.charAt(0) || "AI"}
+                            </span>
+>>>>>>> 2c87250 (New listing add api add threw)
                         )}
                     </div>
                     {tool.featured && (
@@ -53,7 +71,7 @@ export default function ToolCard({ tool }) {
 
                 <div className="mt-5">
                     <div className="flex items-center justify-between">
-                        <h3 className="text-lg font-bold text-gray-900">
+                        <h3 className="text-sm font-bold text-gray-900">
                             {tool.name}
                         </h3>
                         <div className="flex items-center gap-1 text-sm font-semibold text-amber-500">
