@@ -35,7 +35,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
     if (!isOpen || typeof document === "undefined") {
         return null;
     }
-
+    // Testing (Testing purpose only code review area new area setup cross)
     const handleChange = (e) => {
         setFormData({
             ...formData,
