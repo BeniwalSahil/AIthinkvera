@@ -12,6 +12,9 @@ const defaultCategories = [
     { name: "AI Design", slug: "ai-design", description: "Creative design and graphic generation tools.", icon: "Palette" },
 ];
 // create category
+
+
+// New Cetagory features are setup there code new code base fill should be changed and (this line type here for testing purpose only.......)
 const createCategory = async (req, res) => {
     try {
         const { name, slug, description, icon, status } = req.body;
