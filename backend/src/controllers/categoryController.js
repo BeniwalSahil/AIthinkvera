@@ -36,10 +36,14 @@ const createCategory = async (req, res) => {
         });
 
         if (existingCategory) {
-            return res.status(409).json({
-                success: false,
-                message: "Category already exists."
-            });
+            if (existingCategory) {
+                return res.status(409).json({
+                    success: false,
+                    message: "Category already exists."
+                });
+            }
+        } else {
+            console.log("Something went wrong!....");
         }
 
         const category = await Category.create({
