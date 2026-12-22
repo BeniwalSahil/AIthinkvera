@@ -20,7 +20,7 @@ export default async function ToolDetailsPage({ params }) {
         notFound();
     }
 
-
+    // This is return function method should be change here for new method and re-rendered setup 
     return (
         <div className="min-h-screen bg-slate-50">
             {/* breadcrumb */}
