@@ -18,6 +18,9 @@ const defaultCategories = [
 const createCategory = async (req, res) => {
 
     // try catch condition should be add there and comment are added before app crashed so that why use the app
+
+
+    // ssss  just test
     try {
         const { name, slug, description, icon, status } = req.body;
         const normalizedName = name?.trim();
