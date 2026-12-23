@@ -16,6 +16,8 @@ const defaultCategories = [
 
 // New Cetagory features are setup there code new code base fill should be changed and (this line type here for testing purpose only.......)
 const createCategory = async (req, res) => {
+
+    // try catch condition should be add there and comment are added before app crashed so that why use the app
     try {
         const { name, slug, description, icon, status } = req.body;
         const normalizedName = name?.trim();
